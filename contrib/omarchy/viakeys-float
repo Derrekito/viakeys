@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Open viakeys in its own foot window. The app-id "viakeys" is what the Hyprland
+# rule floats and centers, and what SUPER + ALT + K focuses when it's already open.
+# If viakeys exits with an error (no keyboard, no permission), keep the window
+# open long enough to read it.
+exec foot --app-id=viakeys --title=viakeys --window-size-chars=134x32 \
+    bash -c '"$@" || { echo; read -rsn1 -p "Press any key to close"; }' _ \
+    "$HOME/.local/bin/viakeys" "$@"

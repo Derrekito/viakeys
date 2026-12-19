@@ -1,0 +1,195 @@
+{
+  "name": "Royal Kludge R65 (ANSI, stock VIA firmware)",
+  "vendorId": "0x342D",
+  "productId": "0xE508",
+  "matrix": {
+    "rows": 5,
+    "cols": 16
+  },
+  "layouts": {
+    "keymap": [
+      [
+        "0,0",
+        "0,1",
+        "0,2",
+        "0,3",
+        "0,4",
+        "0,5",
+        "0,6",
+        "0,7",
+        "0,8",
+        "0,9",
+        "0,10",
+        "0,11",
+        "0,12",
+        {
+          "w": 2
+        },
+        "0,13",
+        "0,15"
+      ],
+      [
+        {
+          "w": 1.5
+        },
+        "1,0",
+        "1,1",
+        "1,2",
+        "1,3",
+        "1,4",
+        "1,5",
+        "1,6",
+        "1,7",
+        "1,8",
+        "1,9",
+        "1,10",
+        "1,11",
+        "1,12",
+        {
+          "w": 1.5
+        },
+        "1,13",
+        "1,14"
+      ],
+      [
+        {
+          "w": 1.75
+        },
+        "2,0",
+        "2,1",
+        "2,2",
+        "2,3",
+        "2,4",
+        "2,5",
+        "2,6",
+        "2,7",
+        "2,8",
+        "2,9",
+        "2,10",
+        "2,11",
+        {
+          "w": 2.25
+        },
+        "2,12",
+        "2,14"
+      ],
+      [
+        {
+          "w": 2.25
+        },
+        "3,0",
+        "3,1",
+        "3,2",
+        "3,3",
+        "3,4",
+        "3,5",
+        "3,6",
+        "3,7",
+        "3,8",
+        "3,9",
+        "3,10",
+        {
+          "w": 1.75
+        },
+        "3,11",
+        "3,13",
+        "3,14"
+      ],
+      [
+        {
+          "w": 1.25
+        },
+        "4,0",
+        {
+          "w": 1.25
+        },
+        "4,1",
+        {
+          "w": 1.25
+        },
+        "4,2",
+        {
+          "w": 6.25
+        },
+        "4,5",
+        {
+          "w": 1.25
+        },
+        "4,9",
+        {
+          "w": 1.25
+        },
+        "4,10",
+        {
+          "x": 0.5
+        },
+        "4,11",
+        "4,13",
+        "4,14"
+      ]
+    ]
+  },
+  "customKeycodes": [
+    {
+      "code": "0x7E00",
+      "name": "RK_BT1",
+      "title": "Bluetooth device 1",
+      "shortName": "BT1"
+    },
+    {
+      "code": "0x7E01",
+      "name": "RK_BT2",
+      "title": "Bluetooth device 2",
+      "shortName": "BT2"
+    },
+    {
+      "code": "0x7E02",
+      "name": "RK_BT3",
+      "title": "Bluetooth device 3",
+      "shortName": "BT3"
+    },
+    {
+      "code": "0x7E03",
+      "name": "RK_BT4",
+      "title": "Bluetooth device 4",
+      "shortName": "BT4"
+    },
+    {
+      "code": "0x7E04",
+      "name": "RK_BT5",
+      "title": "Bluetooth device 5",
+      "shortName": "BT5"
+    },
+    {
+      "code": "0x7E05",
+      "name": "RK_24G",
+      "title": "2.4 GHz wireless",
+      "shortName": "2.4G"
+    },
+    {
+      "code": "0x7E06",
+      "name": "RK_USB",
+      "title": "Wired USB mode",
+      "shortName": "USB"
+    },
+    {
+      "code": "0x7E58",
+      "name": "RK_FROW",
+      "shortName": "#⇄F",
+      "title": "Toggle number row / F-keys: flips between layers 0-3 and 4-7 (saved across replugs)"
+    }
+  ],
+  "viakeys": {
+    "layerNames": [
+      "Win",
+      "Win Fn",
+      "Mac",
+      "Mac Fn",
+      "Win F-row",
+      "Win F-row Fn",
+      "Mac F-row",
+      "Mac F-row Fn",
+      "System"
+    ]
+  }
+}
