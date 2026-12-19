@@ -2,24 +2,24 @@
 
 from __future__ import annotations
 
-from rich.text import Text
 from collections.abc import Callable
+from pathlib import Path
+from typing import ClassVar
 
+from rich.text import Text
 from textual import events, on, work
 from textual.app import App, ComposeResult
-from textual.binding import Binding
-from textual.message import Message
+from textual.binding import Binding, BindingType
 from textual.containers import Vertical
+from textual.message import Message
 from textual.screen import ModalScreen
 from textual.widget import Widget
 from textual.widgets import Footer, Input, OptionList, Static
 from textual.widgets.option_list import Option
 
-from pathlib import Path
-
 from . import keycodes as kc
 from . import theme as vktheme
-from .device import HidInfo
+from .device import DeviceError, HidInfo
 from .profile import Key, Profile, latest_backups, load_backup
 from .session import Session
 
@@ -55,7 +55,7 @@ def style_for(code: int, pending: bool, selected: bool, v: dict[str, str]) -> st
 
 
 class KeyboardView(Widget, can_focus=True):
-    BINDINGS = [
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding("left,h", "move(-1,0)", "←", show=False),
         Binding("right,l", "move(1,0)", "→", show=False),
         Binding("up,k", "move(0,-1)", "↑", show=False),
@@ -91,13 +91,13 @@ class KeyboardView(Widget, can_focus=True):
         return max(4, min(9, int((self.size.width - 1) // w)))
 
     def get_content_height(self, container, viewport, width) -> int:
-        return int(round(self.session.profile.height * ROW_H)) + 1
+        return _px(self.session.profile.height * ROW_H) + 1
 
     def render(self) -> Text:
         u = self.unit()
         prof = self.session.profile
-        W = int(round(prof.width * u)) + 1
-        H = int(round(prof.height * ROW_H)) + 1
+        W = _px(prof.width * u) + 1
+        H = _px(prof.height * ROW_H) + 1
         tv = self.app.get_css_variables()
         chars = [[" "] * W for _ in range(H)]
         styles = [[""] * W for _ in range(H)]
@@ -121,8 +121,15 @@ class KeyboardView(Widget, can_focus=True):
                     else:
                         ch = " "
                     chars[y][x] = ch
-                    styles[y][x] = st if not (edge_x or edge_y) else (
-                        tv["vk-pending"] if pending else ("reverse" if i == self.selected else tv["vk-muted"]))
+                    styles[y][x] = (
+                        st
+                        if not (edge_x or edge_y)
+                        else (
+                            tv["vk-pending"]
+                            if pending
+                            else ("reverse" if i == self.selected else tv["vk-muted"])
+                        )
+                    )
             text = kc.label(code, prof.customs, self.session.device.protocol)
             inner = x1 - x0 - 1
             text = text[:inner] if len(text) > inner else text
@@ -166,14 +173,14 @@ class KeyboardView(Widget, can_focus=True):
             self.refresh()
             self.post_message(self.Selected())
 
-    def on_click(self, event: events.Click) -> None:
+    async def on_click(self, event: events.Click) -> None:
         for i, (x0, y0, x1, y1) in enumerate(self._boxes):
             if x0 <= event.x <= x1 and y0 <= event.y <= y1:
                 self.selected = i
                 self.refresh()
                 self.post_message(self.Selected())
                 if event.chain == 2:
-                    self.app.action_edit()
+                    await self.run_action("app.edit")
                 return
 
     class Selected(Message):
@@ -183,8 +190,10 @@ class KeyboardView(Widget, can_focus=True):
 class Picker(ModalScreen[int | None]):
     """Pick a keycode: type a name (KC_A, a, MO(1), LCTL(C), 0x7e58...) or choose from the list."""
 
-    BINDINGS = [Binding("escape", "dismiss_none", "Cancel"),
-                Binding("down", "focus_list", show=False)]
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding("escape", "dismiss_none", "Cancel"),
+        Binding("down", "focus_list", show=False),
+    ]
     CSS = """
     Picker { align: center middle; }
     #box { width: 80; height: 26; border: round $accent; background: $surface; padding: 0 1; }
@@ -209,10 +218,14 @@ class Picker(ModalScreen[int | None]):
 
     def _options(self, q: str) -> list[Option]:
         q = q.strip().lower()
-        hits = [(n, h) for n, h in self.entries
-                if not q or q in n.lower() or q in h.lower()]
-        hits.sort(key=lambda e: (not e[0].lower().startswith(q), not e[0].lower()
-                                 .removeprefix("kc_").startswith(q), len(e[0])))
+        hits = [(n, h) for n, h in self.entries if not q or q in n.lower() or q in h.lower()]
+        hits.sort(
+            key=lambda e: (
+                not e[0].lower().startswith(q),
+                not e[0].lower().removeprefix("kc_").startswith(q),
+                len(e[0]),
+            )
+        )
         return [Option(f"{n:<22} [dim]{h}[/dim]", id=n) for n, h in hits[:300]]
 
     @on(Input.Changed)
@@ -228,14 +241,16 @@ class Picker(ModalScreen[int | None]):
             self.dismiss(kc.parse(ev.value, self.session.profile.customs))
         except kc.ParseError as e:
             ol = self.query_one(OptionList)
-            if ol.option_count and ev.value.strip():
-                self.dismiss(kc.parse(ol.get_option_at_index(0).id, self.session.profile.customs))
+            first = ol.get_option_at_index(0).id if ol.option_count else None
+            if first and ev.value.strip():
+                self.dismiss(kc.parse(first, self.session.profile.customs))
             else:
                 self.query_one("#err", Static).update(str(e))
 
     @on(OptionList.OptionSelected)
     def _chosen(self, ev: OptionList.OptionSelected) -> None:
-        self.dismiss(kc.parse(ev.option.id, self.session.profile.customs))
+        if ev.option.id:
+            self.dismiss(kc.parse(ev.option.id, self.session.profile.customs))
 
     def action_focus_list(self) -> None:
         self.query_one(OptionList).focus()
@@ -245,7 +260,7 @@ class Picker(ModalScreen[int | None]):
 
 
 class Confirm(ModalScreen[bool]):
-    BINDINGS = [Binding("y", "yes", "Yes"), Binding("n,escape", "no", "No")]
+    BINDINGS: ClassVar[list[BindingType]] = [Binding("y", "yes", "Yes"), Binding("n,escape", "no", "No")]
     CSS = """
     Confirm { align: center middle; }
     #box { width: 80; height: auto; max-height: 30; border: round $warning;
@@ -268,7 +283,7 @@ class Confirm(ModalScreen[bool]):
 
 
 class BackupPicker(ModalScreen[str | None]):
-    BINDINGS = [Binding("escape", "cancel", "Cancel")]
+    BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "cancel", "Cancel")]
     CSS = """
     BackupPicker { align: center middle; }
     #box { width: 70; height: 20; border: round $accent; background: $surface; }
@@ -294,7 +309,7 @@ class BackupPicker(ModalScreen[str | None]):
 class KeyboardPicker(ModalScreen[HidInfo | None]):
     """Choose which connected VIA keyboard to edit."""
 
-    BINDINGS = [Binding("escape", "cancel", "Cancel")]
+    BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "cancel", "Cancel")]
     CSS = """
     KeyboardPicker { align: center middle; }
     #box { width: 90; height: auto; max-height: 20; border: round $accent;
@@ -310,11 +325,18 @@ class KeyboardPicker(ModalScreen[HidInfo | None]):
     def compose(self) -> ComposeResult:
         opts = []
         for info, prof in self.boards:
-            why = ("no profile: viakeys import its VIA JSON" if prof is None else
-                   "no access: run install.sh, then replug" if not info.accessible else "")
+            why = (
+                "no profile: viakeys import its VIA JSON"
+                if prof is None
+                else "no access: run install.sh, then replug"
+                if not info.accessible
+                else ""
+            )
             mark = "▶ " if info.path == self.current else "  "
-            text = (f"{mark}{prof.name if prof else info.name}  [dim]{info.vid:04x}:{info.pid:04x}  "
-                    f"{info.path}[/dim]" + (f"  [$vk-danger]{why}[/]" if why else ""))
+            text = (
+                f"{mark}{prof.name if prof else info.name}  [dim]{info.vid:04x}:{info.pid:04x}  "
+                f"{info.path}[/dim]" + (f"  [$vk-danger]{why}[/]" if why else "")
+            )
             opts.append(Option(text, id=info.path, disabled=bool(why)))
         with Vertical(id="box"):
             yield Static("[b]Edit which keyboard?[/b]")
@@ -345,7 +367,8 @@ HELP = """\
 [b]Quit[/b]     q
 
 Colours: [$vk-pending]pending[/]  [$vk-layer]layer keys[/]  [$vk-vendor]vendor keys[/]  \
-[$vk-mod]modifier combos[/]  [$vk-setting]settings/lighting[/]  [$vk-danger-text on $vk-danger]danger[/]  [$vk-muted]▽ transparent[/]
+[$vk-mod]modifier combos[/]  [$vk-setting]settings/lighting[/]
+         [$vk-danger-text on $vk-danger]danger[/]  [$vk-muted]▽ transparent[/]
 Changes are not sent to the keyboard until you press w."""
 
 
@@ -358,14 +381,18 @@ class ViakeysApp(App):
     #help { display: none; height: auto; padding: 0 1; border: round $accent; }
     #help.shown { display: block; }
     """
-    def __init__(self, session: Session,
-                 list_boards: Callable[[], list[tuple[HidInfo, Profile | None]]] | None = None,
-                 open_board: Callable[[HidInfo, Profile], Session] | None = None,
-                 path: str = ""):
+
+    def __init__(
+        self,
+        session: Session,
+        list_boards: Callable[[], list[tuple[HidInfo, Profile | None]]] | None = None,
+        open_board: Callable[[HidInfo, Profile], Session] | None = None,
+        path: str = "",
+    ):
         super().__init__()
         self.session = session
         self.path = path
-        self.list_boards = list_boards or (lambda: [])
+        self.list_boards = list_boards or list
         self.open_board = open_board
         self._boards: list[tuple[HidInfo, Profile | None]] = []
         self.sub_title = session.profile.name
@@ -405,8 +432,9 @@ class ViakeysApp(App):
         self.query_one(KeyboardView).focus()
         self.refresh_panels()
         if self.session.device.protocol < 12:
-            self.notify("Old VIA protocol: names above the basic keys may be wrong.",
-                        severity="warning", timeout=8)
+            self.notify(
+                "Old VIA protocol: names above the basic keys may be wrong.", severity="warning", timeout=8
+            )
 
     @property
     def view(self) -> KeyboardView:
@@ -424,21 +452,34 @@ class ViakeysApp(App):
         k = v.key
         code = s.code(v.cur_layer, k.row, k.col)
         cust, proto = s.profile.customs, s.device.protocol
-        lines = [f"[b]Layer {v.cur_layer}  row {k.row} col {k.col}[/b]   "
-                 f"{kc.name(code, cust, proto)}  [dim]0x{code:04X}[/dim]"
-                 + (f"  — {kc.describe(code, cust, proto)}" if kc.describe(code, cust, proto) != kc.name(code, cust, proto) else "")]
+        lines = [
+            f"[b]Layer {v.cur_layer}  row {k.row} col {k.col}[/b]   "
+            f"{kc.name(code, cust, proto)}  [dim]0x{code:04X}[/dim]"
+            + (
+                f"  — {kc.describe(code, cust, proto)}"
+                if kc.describe(code, cust, proto) != kc.name(code, cust, proto)
+                else ""
+            )
+        ]
         if (v.cur_layer, k.row, k.col) in s.pending:
             old = s.stored(v.cur_layer, k.row, k.col)
-            lines.append(f"[$vk-pending]pending: on the keyboard now: {kc.name(old, cust, proto)}  (u to undo)[/]")
+            lines.append(
+                f"[$vk-pending]pending: on the keyboard now: {kc.name(old, cust, proto)}  (u to undo)[/]"
+            )
         if v.cur_layer:
             base = s.code(0, k.row, k.col)
             lines.append(f"[dim]layer 0 has {kc.name(base, cust, proto)} here[/dim]")
         n = len(s.pending)
-        lines.append(f"[b $vk-pending]{n} unwritten change{'s' if n != 1 else ''} — w to write[/]"
-                     if n else "[dim]no pending changes[/dim]")
+        lines.append(
+            f"[b $vk-pending]{n} unwritten change{'s' if n != 1 else ''} — w to write[/]"
+            if n
+            else "[dim]no pending changes[/dim]"
+        )
         others = sum(1 for i, p in self._boards if p and i.path != self.path)
         if others:
-            lines.append(f"[dim]{others} other keyboard{'s' if others != 1 else ''} connected — s to switch[/dim]")
+            lines.append(
+                f"[dim]{others} other keyboard{'s' if others != 1 else ''} connected — s to switch[/dim]"
+            )
         self.query_one("#info", Static).update("\n".join(lines))
 
     @on(KeyboardView.Selected)
@@ -459,9 +500,11 @@ class ViakeysApp(App):
             if code is None:
                 return
             if code in kc.DANGEROUS:
-                self.notify(f"Placed {kc.name(code)}: pressing it will "
-                            f"{'enter the bootloader' if code == 0x7C00 else 'wipe the keymap'}.",
-                            severity="warning")
+                self.notify(
+                    f"Placed {kc.name(code)}: pressing it will "
+                    f"{'enter the bootloader' if code == 0x7C00 else 'wipe the keymap'}.",
+                    severity="warning",
+                )
             self.session.set(v.cur_layer, k.row, k.col, code)
             v.refresh()
             self.refresh_panels()
@@ -483,9 +526,11 @@ class ViakeysApp(App):
     def _changes_text(self) -> str:
         s = self.session
         cust, proto = s.profile.customs, s.device.protocol
-        rows = [f"layer {l} r{r}c{c}:  {kc.name(s.stored(l, r, c), cust, proto)}  →  "
-                f"[$vk-pending]{kc.name(code, cust, proto)}[/]"
-                for (l, r, c), code in sorted(s.pending.items())]
+        rows = [
+            f"layer {l} r{r}c{c}:  {kc.name(s.stored(l, r, c), cust, proto)}  →  "
+            f"[$vk-pending]{kc.name(code, cust, proto)}[/]"
+            for (l, r, c), code in sorted(s.pending.items())
+        ]
         return "\n".join(rows[:20]) + (f"\n… and {len(rows) - 20} more" if len(rows) > 20 else "")
 
     def action_write(self) -> None:
@@ -493,12 +538,12 @@ class ViakeysApp(App):
             self.notify("Nothing to write.")
             return
 
-        def go(ok: bool) -> None:
+        def go(ok: bool | None) -> None:
             if not ok:
                 return
             try:
                 backup = self.session.write()
-            except Exception as e:  # device errors, unplugged keyboard
+            except (DeviceError, OSError) as e:  # unplugged keyboard, write refused
                 self.notify(f"Write failed: {e}", severity="error", timeout=10)
             else:
                 self.notify(f"Written and verified. Backup of the old keymap: {backup}", timeout=8)
@@ -508,7 +553,7 @@ class ViakeysApp(App):
         self.push_screen(Confirm("Write these changes to the keyboard?", self._changes_text()), go)
 
     def action_reload(self) -> None:
-        def go(ok: bool) -> None:
+        def go(ok: bool | None) -> None:
             if ok:
                 self.session.reload()
                 self.view.refresh()
@@ -516,8 +561,9 @@ class ViakeysApp(App):
                 self.notify("Re-read the keymap from the keyboard.")
 
         if self.session.pending:
-            self.push_screen(Confirm("Drop pending changes and re-read the keyboard?",
-                                     self._changes_text()), go)
+            self.push_screen(
+                Confirm("Drop pending changes and re-read the keyboard?", self._changes_text()), go
+            )
         else:
             go(True)
 
@@ -536,20 +582,25 @@ class ViakeysApp(App):
                 self.notify("That backup is for a different keyboard.", severity="error")
                 return
 
-            def go(ok: bool) -> None:
+            def go(ok: bool | None) -> None:
                 if not ok:
                     return
                 try:
                     pre = self.session.restore(data["layers"])
-                except Exception as e:
+                except (DeviceError, OSError) as e:
                     self.notify(f"Restore failed: {e}", severity="error", timeout=10)
                 else:
                     self.notify(f"Restored. The keymap it replaced is saved at {pre}", timeout=8)
                 self.view.refresh()
                 self.refresh_panels()
 
-            self.push_screen(Confirm("Restore this backup onto the keyboard?",
-                                     f"{path}\n{data.get('note', '')} {data.get('saved', '')}"), go)
+            self.push_screen(
+                Confirm(
+                    "Restore this backup onto the keyboard?",
+                    f"{path}\n{data.get('note', '')} {data.get('saved', '')}",
+                ),
+                go,
+            )
 
         self.push_screen(BackupPicker(paths), chosen)
 
@@ -564,13 +615,18 @@ class ViakeysApp(App):
         if info is None or info.path == self.path:
             return
         if self.session.pending and not await self.push_screen_wait(
-                Confirm(f"Drop {len(self.session.pending)} unwritten change(s) on "
-                        f"{self.session.profile.name}?", self._changes_text())):
+            Confirm(
+                f"Drop {len(self.session.pending)} unwritten change(s) on {self.session.profile.name}?",
+                self._changes_text(),
+            )
+        ):
             return
         profile = next(p for i, p in boards if i.path == info.path)
+        if profile is None:  # the picker disables these, but be safe
+            return
         try:
             new = self.open_board(info, profile)
-        except Exception as e:
+        except (DeviceError, OSError) as e:
             self.notify(f"Could not open {profile.name}: {e}", severity="error", timeout=10)
             return
         old = self.session
@@ -593,5 +649,6 @@ class ViakeysApp(App):
         if not self.session.pending:
             self.exit()
             return
-        self.push_screen(Confirm("Quit without writing?", self._changes_text()),
-                         lambda ok: ok and self.exit())
+        self.push_screen(
+            Confirm("Quit without writing?", self._changes_text()), lambda ok: self.exit() if ok else None
+        )

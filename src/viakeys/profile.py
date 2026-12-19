@@ -109,8 +109,9 @@ def from_via(data: dict, source: str = "") -> Profile:
     customs: dict[int, Custom] = {}
     for i, c in enumerate(data.get("customKeycodes") or []):
         code = _hexint(c["code"]) if "code" in c else CUSTOM_BASE + i
-        customs[code] = Custom(code, c.get("name") or f"CUSTOM({code - CUSTOM_BASE})",
-                               c.get("title", ""), c.get("shortName", ""))
+        customs[code] = Custom(
+            code, c.get("name") or f"CUSTOM({code - CUSTOM_BASE})", c.get("title", ""), c.get("shortName", "")
+        )
     extras = data.get("viakeys") or {}
     return Profile(
         name=data["name"],
@@ -193,12 +194,22 @@ def save_backup(profile: Profile, keymap: list[list[list[int]]], note: str = "")
     while path.exists():
         path = d / f"{stamp}-{n}.json"
         n += 1
-    path.write_text(json.dumps({
-        "keyboard": profile.name, "vendorId": f"0x{profile.vid:04X}",
-        "productId": f"0x{profile.pid:04X}", "rows": profile.rows, "cols": profile.cols,
-        "note": note, "saved": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "layers": [[[f"0x{c:04X}" for c in row] for row in layer] for layer in keymap],
-    }, indent=1) + "\n")
+    path.write_text(
+        json.dumps(
+            {
+                "keyboard": profile.name,
+                "vendorId": f"0x{profile.vid:04X}",
+                "productId": f"0x{profile.pid:04X}",
+                "rows": profile.rows,
+                "cols": profile.cols,
+                "note": note,
+                "saved": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                "layers": [[[f"0x{c:04X}" for c in row] for row in layer] for layer in keymap],
+            },
+            indent=1,
+        )
+        + "\n"
+    )
     return path
 
 

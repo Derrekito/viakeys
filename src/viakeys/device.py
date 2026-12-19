@@ -9,6 +9,7 @@ import os
 import select
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Self
 
 CMD_PROTOCOL_VERSION = 0x01
 CMD_GET_KEYCODE = 0x04
@@ -62,8 +63,7 @@ def find_devices(sys_root: str = "/sys/class/hidraw") -> list[HidInfo]:
             _bus, vid, pid = props["HID_ID"].split(":")
         except (KeyError, ValueError):
             continue
-        found.append(HidInfo(f"/dev/{node.name}", int(vid, 16), int(pid, 16),
-                             props.get("HID_NAME", "?")))
+        found.append(HidInfo(f"/dev/{node.name}", int(vid, 16), int(pid, 16), props.get("HID_NAME", "?")))
     return found
 
 
@@ -85,7 +85,7 @@ class Keyboard:
     def close(self) -> None:
         os.close(self.fd)
 
-    def __enter__(self) -> Keyboard:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc) -> None:
@@ -119,11 +119,13 @@ class Keyboard:
             n = min(CHUNK, size - len(buf))
             off = len(buf)
             reply = self.cmd(CMD_GET_BUFFER, off >> 8, off & 0xFF, n)
-            buf += reply[4:4 + n]
+            buf += reply[4 : 4 + n]
         flat = [(buf[i] << 8) | buf[i + 1] for i in range(0, size, 2)]
         per = rows * cols
-        return [[flat[l * per + r * cols:l * per + (r + 1) * cols] for r in range(rows)]
-                for l in range(self.layers)]
+        return [
+            [flat[l * per + r * cols : l * per + (r + 1) * cols] for r in range(rows)]
+            for l in range(self.layers)
+        ]
 
     def get_keycode(self, layer: int, row: int, col: int) -> int:
         return self._u16(self.cmd(CMD_GET_KEYCODE, layer, row, col), 4)
@@ -132,8 +134,7 @@ class Keyboard:
         self.cmd(CMD_SET_KEYCODE, layer, row, col, code >> 8, code & 0xFF)
         got = self.get_keycode(layer, row, col)
         if got != code:
-            raise DeviceError(
-                f"layer {layer} ({row},{col}): wrote 0x{code:04X}, keyboard has 0x{got:04X}")
+            raise DeviceError(f"layer {layer} ({row},{col}): wrote 0x{code:04X}, keyboard has 0x{got:04X}")
 
     def write_keymap(self, keymap: list[list[list[int]]]) -> None:
         """Write a whole keymap (used by restore) and verify it."""
@@ -145,7 +146,7 @@ class Keyboard:
                 for code in row:
                     buf += bytes([code >> 8, code & 0xFF])
         for off in range(0, len(buf), CHUNK):
-            chunk = buf[off:off + CHUNK]
+            chunk = buf[off : off + CHUNK]
             self.cmd(CMD_SET_BUFFER, off >> 8, off & 0xFF, len(chunk), *chunk)
         rows, cols = len(keymap[0]), len(keymap[0][0])
         if self.read_keymap(rows, cols) != keymap:

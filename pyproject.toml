@@ -14,6 +14,9 @@ viakeys = "viakeys.cli:main"
 dev = [
     "pytest>=8",
     "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+    "shellcheck-py>=0.12.0.1",
+    "ty>=1.5.0",
 ]
 
 [build-system]
@@ -26,3 +29,20 @@ packages = ["src/viakeys"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PIE", "PYI"]
+ignore = [
+  "E741",    # `l` for layer reads fine in keymap index code
+  "SIM108",  # ternaries are not always clearer
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["RUF059"]  # tests unpack helpers they only partly use
+
+[tool.ty.src]
+include = ["src", "tests"]

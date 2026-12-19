@@ -1,0 +1,56 @@
+# Run with prek (uv tool install prek) or pre-commit. Tool versions for ruff, ty and
+# shellcheck come from uv.lock (dev group), so hooks, your editor and CI all agree.
+#   prek install               # only needed without the global hooks dispatcher
+#   prek run --all-files       # run the commit checks on everything
+#   prek run --hook-stage pre-push --all-files
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-executables-have-shebangs
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+  - repo: local
+    hooks:
+      # On commit: fast, staged files only.
+      - id: ruff-check
+        name: ruff check
+        language: system
+        entry: uv run --frozen ruff check --force-exclude
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        language: system
+        entry: uv run --frozen ruff format --check --force-exclude
+        types_or: [python, pyi]
+      - id: shellcheck
+        name: shellcheck
+        language: system
+        entry: uv run --frozen shellcheck
+        types: [shell]
+
+      # On push: whole-project checks.
+      - id: ty
+        name: ty (type check)
+        language: system
+        entry: uv run --frozen ty check
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: pytest
+        name: pytest
+        language: system
+        entry: uv run --frozen pytest -q
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

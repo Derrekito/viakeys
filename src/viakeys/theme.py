@@ -19,15 +19,26 @@ from pathlib import Path
 
 from textual.theme import Theme
 
+
 def _state() -> Path:
     return Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "omarchy/current"
 
+
 # Used when Omarchy isn't there (Rose Pine Moon-ish, readable on dark terminals).
 FALLBACK = {
-    "mode": "dark", "accent": "#9ccfd8", "muted": "#6e6a86", "background": "#232136",
-    "dark_background": "#1b1a2a", "lighter_background": "#393552", "foreground": "#e0def4",
-    "red": "#eb6f92", "yellow": "#f6c177", "green": "#3e8fb0", "cyan": "#ea9a97",
-    "blue": "#9ccfd8", "magenta": "#c4a7e7",
+    "mode": "dark",
+    "accent": "#9ccfd8",
+    "muted": "#6e6a86",
+    "background": "#232136",
+    "dark_background": "#1b1a2a",
+    "lighter_background": "#393552",
+    "foreground": "#e0def4",
+    "red": "#eb6f92",
+    "yellow": "#f6c177",
+    "green": "#3e8fb0",
+    "cyan": "#ea9a97",
+    "blue": "#9ccfd8",
+    "magenta": "#c4a7e7",
 }
 
 

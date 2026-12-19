@@ -5,11 +5,21 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 from . import keycodes as kc
 from .device import DeviceError, HidInfo, Keyboard, find_devices
-from .profile import (Profile, all_profiles, data_dir, find_profile, grid, import_via,
-                      latest_backups, load_backup, save_backup)
+from .profile import (
+    Profile,
+    all_profiles,
+    data_dir,
+    find_profile,
+    grid,
+    import_via,
+    latest_backups,
+    load_backup,
+    save_backup,
+)
 
 LAST = "last_keyboard"
 
@@ -28,10 +38,11 @@ def _remember(info: HidInfo) -> None:
     except OSError:
         pass
 
+
 UDEV_PATH = "/etc/udev/rules.d/60-viakeys.rules"
 
 
-def _die(msg: str) -> None:
+def _die(msg: str) -> NoReturn:
     print(f"viakeys: {msg}", file=sys.stderr)
     sys.exit(1)
 
@@ -46,12 +57,19 @@ def _pick_device(args) -> HidInfo:
         _die("no VIA keyboard found. Plugged in, and in wired/USB mode?")
     # Prefer keyboards we have a profile for (unless --matrix asks for a bare grid).
     last = _last_used()
-    devs.sort(key=lambda d: (find_profile(d.vid, d.pid) is None and not args.matrix,
-                             not d.accessible, f"{d.vid:04x}:{d.pid:04x}" != last))
+    devs.sort(
+        key=lambda d: (
+            find_profile(d.vid, d.pid) is None and not args.matrix,
+            not d.accessible,
+            f"{d.vid:04x}:{d.pid:04x}" != last,
+        )
+    )
     info = devs[0]
     if not info.accessible:
-        _die(f"no permission to open {info.path}. Run install.sh from the viakeys source\n"
-             f"directory (it installs the udev rule), then unplug and replug the keyboard.")
+        _die(
+            f"no permission to open {info.path}. Run install.sh from the viakeys source\n"
+            f"directory (it installs the udev rule), then unplug and replug the keyboard."
+        )
     return info
 
 
@@ -62,10 +80,12 @@ def _profile_for(info: HidInfo, args) -> Profile:
     if args.matrix:
         rows, cols = (int(n) for n in args.matrix.lower().split("x"))
         return grid(info.vid, info.pid, info.name, rows, cols)
-    _die(f"no profile for {info.name} ({info.vid:04x}:{info.pid:04x}).\n"
-         f"Import its VIA definition JSON (from the vendor, or github.com/the-via/keyboards):\n"
-         f"  viakeys import path/to/keyboard.json\n"
-         f"or open it as a bare grid if you know its matrix size: viakeys --matrix 5x15")
+    _die(
+        f"no profile for {info.name} ({info.vid:04x}:{info.pid:04x}).\n"
+        f"Import its VIA definition JSON (from the vendor, or github.com/the-via/keyboards):\n"
+        f"  viakeys import path/to/keyboard.json\n"
+        f"or open it as a bare grid if you know its matrix size: viakeys --matrix 5x15"
+    )
 
 
 def _open(args) -> tuple[Keyboard, Profile]:
@@ -117,8 +137,7 @@ def cmd_dump(args) -> None:
     kb, prof = _open(args)
     with kb:
         km = kb.read_keymap(prof.rows, prof.cols)
-        print(f"{prof.name}: VIA protocol {kb.protocol}, {kb.layers} layers, "
-              f"{prof.rows}x{prof.cols} matrix")
+        print(f"{prof.name}: VIA protocol {kb.protocol}, {kb.layers} layers, {prof.rows}x{prof.cols} matrix")
     layers = [args.layer] if args.layer is not None else range(len(km))
     for l in layers:
         nm = prof.layer_name(l)
@@ -126,8 +145,10 @@ def cmd_dump(args) -> None:
         for k in sorted(prof.keys, key=lambda k: (k.y, k.x)):
             code = km[l][k.row][k.col]
             if args.all or code not in (0, 1) or l == 0:
-                print(f"  r{k.row:<2}c{k.col:<3}{kc.name(code, prof.customs, kb.protocol):<28}"
-                      f"{kc.describe(code, prof.customs, kb.protocol) if code > 0xFF else ''}")
+                print(
+                    f"  r{k.row:<2}c{k.col:<3}{kc.name(code, prof.customs, kb.protocol):<28}"
+                    f"{kc.describe(code, prof.customs, kb.protocol) if code > 0xFF else ''}"
+                )
 
 
 def cmd_backup(args) -> None:
@@ -164,8 +185,10 @@ def cmd_set(args) -> None:
         old = km[args.layer][args.row][args.col]
         pre = save_backup(prof, km, note="before viakeys set")
         kb.set_keycode(args.layer, args.row, args.col, code)
-    print(f"layer {args.layer} r{args.row}c{args.col}: {kc.name(old, prof.customs)} -> "
-          f"{kc.name(code, prof.customs)}  (backup: {pre})")
+    print(
+        f"layer {args.layer} r{args.row}c{args.col}: {kc.name(old, prof.customs)} -> "
+        f"{kc.name(code, prof.customs)}  (backup: {pre})"
+    )
 
 
 def cmd_import(args) -> None:
@@ -182,8 +205,10 @@ def cmd_udev(args) -> None:
     ids = {(d.vid, d.pid) for d in find_devices()} | {(p.vid, p.pid) for p in all_profiles()}
     print("# viakeys: let the logged-in user talk to VIA keyboards (raw HID)")
     for vid, pid in sorted(ids):
-        print(f'KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{{idVendor}}=="{vid:04x}", '
-              f'ATTRS{{idProduct}}=="{pid:04x}", TAG+="uaccess"')
+        print(
+            f'KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{{idVendor}}=="{vid:04x}", '
+            f'ATTRS{{idProduct}}=="{pid:04x}", TAG+="uaccess"'
+        )
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -210,8 +235,16 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--pid", help="override productId (hex), when your unit's id differs")
     sub.add_parser("udev", help="print a udev rule giving your user access to these keyboards")
     args = ap.parse_args(argv)
-    {"list": cmd_list, "dump": cmd_dump, "backup": cmd_backup, "restore": cmd_restore,
-     "set": cmd_set, "import": cmd_import, "udev": cmd_udev, None: cmd_tui}[args.cmd](args)
+    {
+        "list": cmd_list,
+        "dump": cmd_dump,
+        "backup": cmd_backup,
+        "restore": cmd_restore,
+        "set": cmd_set,
+        "import": cmd_import,
+        "udev": cmd_udev,
+        None: cmd_tui,
+    }[args.cmd](args)
 
 
 if __name__ == "__main__":

@@ -18,6 +18,10 @@ class FakeKeyboard:
         self.km = copy.deepcopy(keymap)
         self.layers = len(keymap)
         self.writes = []
+        self.closed = False
+
+    def close(self):
+        self.closed = True
 
     def read_keymap(self, rows, cols):
         return copy.deepcopy(self.km)
@@ -52,21 +56,63 @@ def test_every_code_in_the_real_keymap_round_trips(r65):
                 assert kc.parse(kc.name(code, r65.customs), r65.customs) == code, hex(code)
 
 
-@pytest.mark.parametrize("code", [*range(0, 0x100), 0x082B, 0x0950, 0x1234, 0x2104, 0x4105,
-                                  0x5021, 0x5200, 0x521F, 0x5263, 0x52A3, 0x52E1, 0x5703,
-                                  0x7000, 0x700B, 0x7013, 0x7821, 0x782A, 0x7C00, 0x7E07, 0x7E58])
+@pytest.mark.parametrize(
+    "code",
+    [
+        *range(0x100),
+        0x082B,
+        0x0950,
+        0x1234,
+        0x2104,
+        0x4105,
+        0x5021,
+        0x5200,
+        0x521F,
+        0x5263,
+        0x52A3,
+        0x52E1,
+        0x5703,
+        0x7000,
+        0x700B,
+        0x7013,
+        0x7821,
+        0x782A,
+        0x7C00,
+        0x7E07,
+        0x7E58,
+    ],
+)
 def test_round_trip(code):
     assert kc.parse(kc.name(code)) == code
 
 
-@pytest.mark.parametrize("text,code", [
-    ("a", 0x04), ("KC_A", 0x04), ("esc", 0x29), ("KC_ESCAPE", 0x29), ("_______", 0x01),
-    ("MO(1)", 0x5221), ("TO(0)", 0x5200), ("TG(2)", 0x5262), ("PDF(1)", 0x52E1),
-    ("LGUI(KC_TAB)", 0x082B), ("LCTL(LGUI(LEFT))", 0x0950), ("LT(1, KC_SPC)", 0x412C),
-    ("LCTL_T(KC_A)", 0x2104), ("MT(MOD_LCTL|MOD_LSFT, a)", 0x2304), ("OSM(MOD_LSFT)", 0x52A2),
-    ("0x7e58", 0x7E58), ("RK_FROW", 0x7E58), ("CUSTOM(7)", 0x7E07), ("QK_BOOT", 0x7C00),
-    ("NK_TOGG", 0x7013), ("GU_TOGG", 0x700B), ("RGB_MOD", 0x7821),
-])
+@pytest.mark.parametrize(
+    "text,code",
+    [
+        ("a", 0x04),
+        ("KC_A", 0x04),
+        ("esc", 0x29),
+        ("KC_ESCAPE", 0x29),
+        ("_______", 0x01),
+        ("MO(1)", 0x5221),
+        ("TO(0)", 0x5200),
+        ("TG(2)", 0x5262),
+        ("PDF(1)", 0x52E1),
+        ("LGUI(KC_TAB)", 0x082B),
+        ("LCTL(LGUI(LEFT))", 0x0950),
+        ("LT(1, KC_SPC)", 0x412C),
+        ("LCTL_T(KC_A)", 0x2104),
+        ("MT(MOD_LCTL|MOD_LSFT, a)", 0x2304),
+        ("OSM(MOD_LSFT)", 0x52A2),
+        ("0x7e58", 0x7E58),
+        ("RK_FROW", 0x7E58),
+        ("CUSTOM(7)", 0x7E07),
+        ("QK_BOOT", 0x7C00),
+        ("NK_TOGG", 0x7013),
+        ("GU_TOGG", 0x700B),
+        ("RGB_MOD", 0x7821),
+    ],
+)
 def test_parse(text, code, r65):
     assert kc.parse(text, r65.customs) == code
 
@@ -78,9 +124,9 @@ def test_parse_rejects(bad):
 
 
 def test_names_match_what_we_learned_about_the_r65(r65):
-    assert kc.name(FIXTURE[0][4][10]) == "MO(1)"           # right Fn
-    assert kc.name(FIXTURE[1][2][2]) == "TO(2)"            # Fn+S -> Mac
-    assert kc.name(FIXTURE[3][2][1]) == "TO(0)"            # Mac Fn+A -> Win
+    assert kc.name(FIXTURE[0][4][10]) == "MO(1)"  # right Fn
+    assert kc.name(FIXTURE[1][2][2]) == "TO(2)"  # Fn+S -> Mac
+    assert kc.name(FIXTURE[3][2][1]) == "TO(0)"  # Mac Fn+A -> Win
     assert kc.name(FIXTURE[1][4][0], r65.customs) == "RK_FROW"  # Fn+LCtrl
     assert kc.name(FIXTURE[8][0][0]) == "QK_BOOT"
     assert kc.name(FIXTURE[5][0][1]) == "KC_MYCM"
@@ -104,7 +150,7 @@ def test_kle_layout_options_keep_choice_zero():
 def test_write_backs_up_then_writes_only_changes(r65, tmp_path):
     kb = FakeKeyboard(FIXTURE)
     s = Session(kb, r65)
-    s.set(0, 2, 0, 0x39)            # Esc -> Caps on layer 0
+    s.set(0, 2, 0, 0x39)  # Esc -> Caps on layer 0
     s.set(0, 0, 1, FIXTURE[0][0][1])  # unchanged: not pending
     assert list(s.pending) == [(0, 2, 0)]
     backup = s.write()
@@ -130,10 +176,10 @@ async def test_tui_edit_and_write(r65):
     async with app.run_test(size=(140, 40)) as pilot:
         view = app.query_one(KeyboardView)
         assert (view.key.row, view.key.col) == (0, 0)
-        await pilot.press("down", "down")          # Caps position
+        await pilot.press("down", "down")  # Caps position
         assert (view.key.row, view.key.col) == (2, 0)
         await pilot.press("enter")
-        await pilot.press(*"caps", "enter")         # picker: type and submit
+        await pilot.press(*"caps", "enter")  # picker: type and submit
         assert app.session.pending == {(0, 2, 0): 0x39}
         await pilot.press("]")
         assert view.cur_layer == 1
@@ -166,8 +212,6 @@ def _two_boards(r65):
 
     def open_board(info, prof):
         kb = FakeKeyboard(other_km if info is b else FIXTURE)
-        kb.closed = False
-        kb.close = lambda: setattr(kb, "closed", True)
         opened.append(kb)
         return Session(kb, prof)
 
@@ -182,19 +226,18 @@ async def test_switch_keyboard(r65, monkeypatch):
     monkeypatch.setattr(HidInfo, "accessible", property(lambda self: True))
     a, b, boards, open_board, opened = _two_boards(r65)
     first = FakeKeyboard(FIXTURE)
-    first.close = lambda: setattr(first, "closed", True)
     app = ViakeysApp(Session(first, r65), boards, open_board, path=a.path)
     async with app.run_test(size=(140, 40)) as pilot:
         await pilot.press("s")
         await pilot.pause()
-        await pilot.press("down", "enter")   # pick the second keyboard
+        await pilot.press("down", "enter")  # pick the second keyboard
         await pilot.pause()
         assert app.path == b.path
         assert app.session.profile.name == "Test Pad"
-        assert getattr(first, "closed", False)
+        assert first.closed
         assert len(app.query(KeyboardView)) == 1
         assert app.query_one(KeyboardView).session is app.session
-        await pilot.press("right")            # the new view is focused and works
+        await pilot.press("right")  # the new view is focused and works
         assert app.query_one(KeyboardView).key.col == 1
 
 
@@ -206,12 +249,12 @@ async def test_switch_with_pending_changes_asks_first(r65, monkeypatch):
     a, b, boards, open_board, opened = _two_boards(r65)
     app = ViakeysApp(Session(FakeKeyboard(FIXTURE), r65), boards, open_board, path=a.path)
     async with app.run_test(size=(140, 40)) as pilot:
-        await pilot.press("x")                # a pending change
+        await pilot.press("x")  # a pending change
         await pilot.press("s")
         await pilot.pause()
         await pilot.press("down", "enter")
         await pilot.pause()
-        await pilot.press("n")                # keep my changes
+        await pilot.press("n")  # keep my changes
         await pilot.pause()
         assert app.path == a.path and app.session.pending and not opened
 
@@ -222,7 +265,8 @@ def _write_theme(state, name, bg, magenta, gen):
     (d / "theme").mkdir(parents=True, exist_ok=True)
     (d / "theme/colors.toml").write_text(
         f'mode = "dark"\naccent = "#112233"\nbackground = "{bg}"\nforeground = "#eeeeee"\n'
-        f'magenta = "{magenta}"\nred = "#ff0000"\nyellow = "#ffff00"\n')
+        f'magenta = "{magenta}"\nred = "#ff0000"\nyellow = "#ffff00"\n'
+    )
     (d / "theme.name").write_text(name)
     (d / "theme.generation").write_text(gen)
 
@@ -244,7 +288,7 @@ async def test_follows_omarchy_theme_switch(r65, tmp_path, monkeypatch):
         v = app.get_css_variables()
         assert app.theme_label == "Second" and app.theme != first
         assert v["vk-layer"].lower() == "#00aa00" and v["background"].lower() == "#202020"
-        assert first not in app.available_themes   # old one cleaned up
+        assert first not in app.available_themes  # old one cleaned up
 
 
 async def test_without_omarchy_uses_builtin_palette(r65, tmp_path, monkeypatch):

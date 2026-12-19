@@ -16,20 +16,53 @@ for i in range(26):
 for i in range(9):
     BASIC[0x1E + i] = f"KC_{i + 1}"
 BASIC[0x27] = "KC_0"
-BASIC.update({
-    0x28: "KC_ENT", 0x29: "KC_ESC", 0x2A: "KC_BSPC", 0x2B: "KC_TAB", 0x2C: "KC_SPC",
-    0x2D: "KC_MINS", 0x2E: "KC_EQL", 0x2F: "KC_LBRC", 0x30: "KC_RBRC", 0x31: "KC_BSLS",
-    0x32: "KC_NUHS", 0x33: "KC_SCLN", 0x34: "KC_QUOT", 0x35: "KC_GRV", 0x36: "KC_COMM",
-    0x37: "KC_DOT", 0x38: "KC_SLSH", 0x39: "KC_CAPS",
-})
+BASIC.update(
+    {
+        0x28: "KC_ENT",
+        0x29: "KC_ESC",
+        0x2A: "KC_BSPC",
+        0x2B: "KC_TAB",
+        0x2C: "KC_SPC",
+        0x2D: "KC_MINS",
+        0x2E: "KC_EQL",
+        0x2F: "KC_LBRC",
+        0x30: "KC_RBRC",
+        0x31: "KC_BSLS",
+        0x32: "KC_NUHS",
+        0x33: "KC_SCLN",
+        0x34: "KC_QUOT",
+        0x35: "KC_GRV",
+        0x36: "KC_COMM",
+        0x37: "KC_DOT",
+        0x38: "KC_SLSH",
+        0x39: "KC_CAPS",
+    }
+)
 for i in range(12):
     BASIC[0x3A + i] = f"KC_F{i + 1}"
-BASIC.update({
-    0x46: "KC_PSCR", 0x47: "KC_SCRL", 0x48: "KC_PAUS", 0x49: "KC_INS", 0x4A: "KC_HOME",
-    0x4B: "KC_PGUP", 0x4C: "KC_DEL", 0x4D: "KC_END", 0x4E: "KC_PGDN", 0x4F: "KC_RGHT",
-    0x50: "KC_LEFT", 0x51: "KC_DOWN", 0x52: "KC_UP", 0x53: "KC_NUM", 0x54: "KC_PSLS",
-    0x55: "KC_PAST", 0x56: "KC_PMNS", 0x57: "KC_PPLS", 0x58: "KC_PENT",
-})
+BASIC.update(
+    {
+        0x46: "KC_PSCR",
+        0x47: "KC_SCRL",
+        0x48: "KC_PAUS",
+        0x49: "KC_INS",
+        0x4A: "KC_HOME",
+        0x4B: "KC_PGUP",
+        0x4C: "KC_DEL",
+        0x4D: "KC_END",
+        0x4E: "KC_PGDN",
+        0x4F: "KC_RGHT",
+        0x50: "KC_LEFT",
+        0x51: "KC_DOWN",
+        0x52: "KC_UP",
+        0x53: "KC_NUM",
+        0x54: "KC_PSLS",
+        0x55: "KC_PAST",
+        0x56: "KC_PMNS",
+        0x57: "KC_PPLS",
+        0x58: "KC_PENT",
+    }
+)
 for i in range(9):
     BASIC[0x59 + i] = f"KC_P{i + 1}"
 BASIC.update({0x62: "KC_P0", 0x63: "KC_PDOT", 0x64: "KC_NUBS", 0x65: "KC_APP", 0x67: "KC_PEQL"})
@@ -38,51 +71,188 @@ for i in range(12):
 for i in range(9):
     BASIC[0x87 + i] = f"KC_INT{i + 1}"
     BASIC[0x90 + i] = f"KC_LNG{i + 1}"
-BASIC.update({
-    0xA5: "KC_PWR", 0xA6: "KC_SLEP", 0xA7: "KC_WAKE", 0xA8: "KC_MUTE", 0xA9: "KC_VOLU",
-    0xAA: "KC_VOLD", 0xAB: "KC_MNXT", 0xAC: "KC_MPRV", 0xAD: "KC_MSTP", 0xAE: "KC_MPLY",
-    0xAF: "KC_MSEL", 0xB0: "KC_EJCT", 0xB1: "KC_MAIL", 0xB2: "KC_CALC", 0xB3: "KC_MYCM",
-    0xB4: "KC_WSCH", 0xB5: "KC_WHOM", 0xB6: "KC_WBAK", 0xB7: "KC_WFWD", 0xB8: "KC_WSTP",
-    0xB9: "KC_WREF", 0xBA: "KC_WFAV", 0xBB: "KC_MFFD", 0xBC: "KC_MRWD", 0xBD: "KC_BRIU",
-    0xBE: "KC_BRID", 0xBF: "KC_CPNL", 0xC0: "KC_ASST", 0xC1: "KC_MCTL", 0xC2: "KC_LPAD",
-    0xE0: "KC_LCTL", 0xE1: "KC_LSFT", 0xE2: "KC_LALT", 0xE3: "KC_LGUI",
-    0xE4: "KC_RCTL", 0xE5: "KC_RSFT", 0xE6: "KC_RALT", 0xE7: "KC_RGUI",
-})
+BASIC.update(
+    {
+        0xA5: "KC_PWR",
+        0xA6: "KC_SLEP",
+        0xA7: "KC_WAKE",
+        0xA8: "KC_MUTE",
+        0xA9: "KC_VOLU",
+        0xAA: "KC_VOLD",
+        0xAB: "KC_MNXT",
+        0xAC: "KC_MPRV",
+        0xAD: "KC_MSTP",
+        0xAE: "KC_MPLY",
+        0xAF: "KC_MSEL",
+        0xB0: "KC_EJCT",
+        0xB1: "KC_MAIL",
+        0xB2: "KC_CALC",
+        0xB3: "KC_MYCM",
+        0xB4: "KC_WSCH",
+        0xB5: "KC_WHOM",
+        0xB6: "KC_WBAK",
+        0xB7: "KC_WFWD",
+        0xB8: "KC_WSTP",
+        0xB9: "KC_WREF",
+        0xBA: "KC_WFAV",
+        0xBB: "KC_MFFD",
+        0xBC: "KC_MRWD",
+        0xBD: "KC_BRIU",
+        0xBE: "KC_BRID",
+        0xBF: "KC_CPNL",
+        0xC0: "KC_ASST",
+        0xC1: "KC_MCTL",
+        0xC2: "KC_LPAD",
+        0xE0: "KC_LCTL",
+        0xE1: "KC_LSFT",
+        0xE2: "KC_LALT",
+        0xE3: "KC_LGUI",
+        0xE4: "KC_RCTL",
+        0xE5: "KC_RSFT",
+        0xE6: "KC_RALT",
+        0xE7: "KC_RGUI",
+    }
+)
 
 # Extra spellings accepted when typing a keycode (all map to a BASIC value).
 ALIASES: dict[str, int] = {
-    "KC_TRANSPARENT": 0x01, "_______": 0x01, "XXXXXXX": 0x00,
-    "KC_ENTER": 0x28, "KC_ESCAPE": 0x29, "KC_BACKSPACE": 0x2A, "KC_SPACE": 0x2C,
-    "KC_MINUS": 0x2D, "KC_EQUAL": 0x2E, "KC_BACKSLASH": 0x31, "KC_SEMICOLON": 0x33,
-    "KC_QUOTE": 0x34, "KC_GRAVE": 0x35, "KC_COMMA": 0x36, "KC_SLASH": 0x38,
-    "KC_CAPS_LOCK": 0x39, "KC_CAPSLOCK": 0x39, "KC_DELETE": 0x4C, "KC_INSERT": 0x49,
-    "KC_PAGE_UP": 0x4B, "KC_PAGE_DOWN": 0x4E, "KC_RIGHT": 0x4F, "KC_PRINT_SCREEN": 0x46,
-    "KC_SCROLL_LOCK": 0x47, "KC_SLCK": 0x47, "KC_PAUSE": 0x48, "KC_LCTRL": 0xE0,
-    "KC_RCTRL": 0xE4, "KC_LSHIFT": 0xE1, "KC_RSHIFT": 0xE5, "KC_LWIN": 0xE3,
-    "KC_RWIN": 0xE7, "KC_LCMD": 0xE3, "KC_RCMD": 0xE7, "KC_LOPT": 0xE2, "KC_ROPT": 0xE6,
-    "KC_ALGR": 0xE6, "KC_MENU": 0x65, "KC_WWW_HOME": 0xB5,
+    "KC_TRANSPARENT": 0x01,
+    "_______": 0x01,
+    "XXXXXXX": 0x00,
+    "KC_ENTER": 0x28,
+    "KC_ESCAPE": 0x29,
+    "KC_BACKSPACE": 0x2A,
+    "KC_SPACE": 0x2C,
+    "KC_MINUS": 0x2D,
+    "KC_EQUAL": 0x2E,
+    "KC_BACKSLASH": 0x31,
+    "KC_SEMICOLON": 0x33,
+    "KC_QUOTE": 0x34,
+    "KC_GRAVE": 0x35,
+    "KC_COMMA": 0x36,
+    "KC_SLASH": 0x38,
+    "KC_CAPS_LOCK": 0x39,
+    "KC_CAPSLOCK": 0x39,
+    "KC_DELETE": 0x4C,
+    "KC_INSERT": 0x49,
+    "KC_PAGE_UP": 0x4B,
+    "KC_PAGE_DOWN": 0x4E,
+    "KC_RIGHT": 0x4F,
+    "KC_PRINT_SCREEN": 0x46,
+    "KC_SCROLL_LOCK": 0x47,
+    "KC_SLCK": 0x47,
+    "KC_PAUSE": 0x48,
+    "KC_LCTRL": 0xE0,
+    "KC_RCTRL": 0xE4,
+    "KC_LSHIFT": 0xE1,
+    "KC_RSHIFT": 0xE5,
+    "KC_LWIN": 0xE3,
+    "KC_RWIN": 0xE7,
+    "KC_LCMD": 0xE3,
+    "KC_RCMD": 0xE7,
+    "KC_LOPT": 0xE2,
+    "KC_ROPT": 0xE6,
+    "KC_ALGR": 0xE6,
+    "KC_MENU": 0x65,
+    "KC_WWW_HOME": 0xB5,
 }
 
 # Short cap labels where the plain name is unhelpful.
 LABELS: dict[int, str] = {
-    0x00: "", 0x01: "▽", 0x28: "Enter", 0x29: "Esc", 0x2A: "Bksp", 0x2B: "Tab",
-    0x2C: "Space", 0x2D: "-", 0x2E: "=", 0x2F: "[", 0x30: "]", 0x31: "\\", 0x33: ";",
-    0x34: "'", 0x35: "`", 0x36: ",", 0x37: ".", 0x38: "/", 0x39: "Caps", 0x4C: "Del",
-    0x49: "Ins", 0x4A: "Home", 0x4B: "PgUp", 0x4D: "End", 0x4E: "PgDn", 0x4F: "→",
-    0x50: "←", 0x51: "↓", 0x52: "↑", 0xE0: "Ctrl", 0xE1: "Shift", 0xE2: "Alt",
-    0xE3: "Win", 0xE4: "RCtrl", 0xE5: "RShift", 0xE6: "RAlt", 0xE7: "RWin",
-    0xA8: "Mute", 0xA9: "Vol+", 0xAA: "Vol-", 0xAB: "Next", 0xAC: "Prev", 0xAE: "Play",
-    0xAD: "Stop", 0xBD: "Bri+", 0xBE: "Bri-", 0x46: "PrtSc", 0x48: "Pause", 0x47: "ScrLk",
+    0x00: "",
+    0x01: "▽",
+    0x28: "Enter",
+    0x29: "Esc",
+    0x2A: "Bksp",
+    0x2B: "Tab",
+    0x2C: "Space",
+    0x2D: "-",
+    0x2E: "=",
+    0x2F: "[",
+    0x30: "]",
+    0x31: "\\",
+    0x33: ";",
+    0x34: "'",
+    0x35: "`",
+    0x36: ",",
+    0x37: ".",
+    0x38: "/",
+    0x39: "Caps",
+    0x4C: "Del",
+    0x49: "Ins",
+    0x4A: "Home",
+    0x4B: "PgUp",
+    0x4D: "End",
+    0x4E: "PgDn",
+    0x4F: "→",
+    0x50: "←",
+    0x51: "↓",
+    0x52: "↑",
+    0xE0: "Ctrl",
+    0xE1: "Shift",
+    0xE2: "Alt",
+    0xE3: "Win",
+    0xE4: "RCtrl",
+    0xE5: "RShift",
+    0xE6: "RAlt",
+    0xE7: "RWin",
+    0xA8: "Mute",
+    0xA9: "Vol+",
+    0xAA: "Vol-",
+    0xAB: "Next",
+    0xAC: "Prev",
+    0xAE: "Play",
+    0xAD: "Stop",
+    0xBD: "Bri+",
+    0xBE: "Bri-",
+    0x46: "PrtSc",
+    0x48: "Pause",
+    0x47: "ScrLk",
 }
 
 # ---------------------------------------------------------------- fixed ranges
-MAGIC = ["CL_SWAP", "CL_NORM", "CL_TOGG", "CL_CAPS", "CL_CTRL", "AG_LSWP", "AG_LNRM",
-         "AG_RSWP", "AG_RNRM", "GU_ON", "GU_OFF", "GU_TOGG", "GE_SWAP", "GE_NORM",
-         "BS_SWAP", "BS_NORM", "BS_TOGG", "NK_ON", "NK_OFF", "NK_TOGG"]
-RGB = ["RGB_TOG", "RGB_MOD", "RGB_RMOD", "RGB_HUI", "RGB_HUD", "RGB_SAI", "RGB_SAD",
-       "RGB_VAI", "RGB_VAD", "RGB_SPI", "RGB_SPD"]
-QUANTUM = {0x7C00: "QK_BOOT", 0x7C01: "QK_REBOOT", 0x7C02: "QK_DEBUG_TOGGLE",
-           0x7C03: "QK_CLEAR_EEPROM", 0x7C16: "QK_GESC"}
+MAGIC = [
+    "CL_SWAP",
+    "CL_NORM",
+    "CL_TOGG",
+    "CL_CAPS",
+    "CL_CTRL",
+    "AG_LSWP",
+    "AG_LNRM",
+    "AG_RSWP",
+    "AG_RNRM",
+    "GU_ON",
+    "GU_OFF",
+    "GU_TOGG",
+    "GE_SWAP",
+    "GE_NORM",
+    "BS_SWAP",
+    "BS_NORM",
+    "BS_TOGG",
+    "NK_ON",
+    "NK_OFF",
+    "NK_TOGG",
+]
+RGB = [
+    "RGB_TOG",
+    "RGB_MOD",
+    "RGB_RMOD",
+    "RGB_HUI",
+    "RGB_HUD",
+    "RGB_SAI",
+    "RGB_SAD",
+    "RGB_VAI",
+    "RGB_VAD",
+    "RGB_SPI",
+    "RGB_SPD",
+]
+QUANTUM = {
+    0x7C00: "QK_BOOT",
+    0x7C01: "QK_REBOOT",
+    0x7C02: "QK_DEBUG_TOGGLE",
+    0x7C03: "QK_CLEAR_EEPROM",
+    0x7C16: "QK_GESC",
+}
 
 BACKLIGHT = ["BL_ON", "BL_OFF", "BL_TOGG", "BL_DOWN", "BL_UP", "BL_STEP", "BL_BRTG"]
 
@@ -94,17 +264,35 @@ FIXED.update(QUANTUM)
 
 DANGEROUS = {0x7C00, 0x7C03}  # bootloader, clear EEPROM
 
-LAYER_OPS = [(0x5200, "TO"), (0x5220, "MO"), (0x5240, "DF"), (0x5260, "TG"),
-             (0x5280, "OSL"), (0x52C0, "TT"), (0x52E0, "PDF")]
+LAYER_OPS = [
+    (0x5200, "TO"),
+    (0x5220, "MO"),
+    (0x5240, "DF"),
+    (0x5260, "TG"),
+    (0x5280, "OSL"),
+    (0x52C0, "TT"),
+    (0x52E0, "PDF"),
+]
 OSM_BASE = 0x52A0
 CUSTOM_BASE = 0x7E00  # VIA's CUSTOM(n) == 0x7E00 + n
 
 MOD_BITS = {"CTL": 1, "SFT": 2, "ALT": 4, "GUI": 8}
-MOD_FNS = {f"{side}{m}": bits | (0x10 if side == "R" else 0)
-           for side in "LR" for m, bits in MOD_BITS.items()}
-MOD_FNS.update({"LCTRL": 1, "LSHIFT": 2, "LOPT": 4, "LCMD": 8, "LWIN": 8,
-                "RCTRL": 0x11, "RSHIFT": 0x12, "ROPT": 0x14, "RCMD": 0x18, "RWIN": 0x18,
-                "ALGR": 0x14})
+MOD_FNS = {f"{side}{m}": bits | (0x10 if side == "R" else 0) for side in "LR" for m, bits in MOD_BITS.items()}
+MOD_FNS.update(
+    {
+        "LCTRL": 1,
+        "LSHIFT": 2,
+        "LOPT": 4,
+        "LCMD": 8,
+        "LWIN": 8,
+        "RCTRL": 0x11,
+        "RSHIFT": 0x12,
+        "ROPT": 0x14,
+        "RCMD": 0x18,
+        "RWIN": 0x18,
+        "ALGR": 0x14,
+    }
+)
 # Single-modifier MT shorthands, e.g. LCTL_T(KC_A).
 MT_FNS = {f"{n}_T": v for n, v in MOD_FNS.items()}
 
@@ -112,6 +300,7 @@ MT_FNS = {f"{n}_T": v for n, v in MOD_FNS.items()}
 @dataclass(frozen=True)
 class Custom:
     """A vendor keycode a profile gives a name to."""
+
     code: int
     name: str
     title: str = ""
@@ -167,16 +356,35 @@ def name(code: int, customs: dict[int, Custom] | None = None, proto: int = 12) -
 
 
 SHORT: dict[int, str] = {
-    0x7820: "RGB", 0x7821: "RGB▶", 0x7822: "RGB◀", 0x7823: "Hue+", 0x7824: "Hue-",
-    0x7825: "Sat+", 0x7826: "Sat-", 0x7827: "Lit+", 0x7828: "Lit-", 0x7829: "Spd+",
-    0x782A: "Spd-", 0x700B: "WinLk", 0x7013: "NKRO", 0x7C00: "BOOT", 0x7C01: "Rbt",
-    0x7C03: "WIPE", 0x7C16: "GEsc", 0x7800: "BL on", 0x7801: "BL off", 0x7802: "BL",
-    0x7803: "BL-", 0x7804: "BL+", 0x7805: "BL▶", 0x7806: "Brth",
+    0x7820: "RGB",
+    0x7821: "RGB▶",
+    0x7822: "RGB◀",
+    0x7823: "Hue+",
+    0x7824: "Hue-",
+    0x7825: "Sat+",
+    0x7826: "Sat-",
+    0x7827: "Lit+",
+    0x7828: "Lit-",
+    0x7829: "Spd+",
+    0x782A: "Spd-",
+    0x700B: "WinLk",
+    0x7013: "NKRO",
+    0x7C00: "BOOT",
+    0x7C01: "Rbt",
+    0x7C03: "WIPE",
+    0x7C16: "GEsc",
+    0x7800: "BL on",
+    0x7801: "BL off",
+    0x7802: "BL",
+    0x7803: "BL-",
+    0x7804: "BL+",
+    0x7805: "BL▶",
+    0x7806: "Brth",
 }
 
 
 def _mods_short(mods: int) -> str:
-    s = "".join(ch for ch, b in zip("CSAG", (1, 2, 4, 8)) if mods & b)
+    s = "".join(ch for ch, b in zip("CSAG", (1, 2, 4, 8), strict=True) if mods & b)
     return ("R" if mods & 0x10 else "") + s
 
 
@@ -213,11 +421,15 @@ def describe(code: int, customs: dict[int, Custom] | None = None, proto: int = 1
     n = name(code, customs, proto)
     m = re.fullmatch(r"(TO|MO|DF|TG|OSL|TT|PDF)\((\d+)\)", n)
     if m:
-        what = {"TO": "switch to layer {} (until another TO or a replug)",
-                "MO": "layer {} while held", "DF": "make layer {} the default (until replug)",
-                "TG": "toggle layer {} on/off", "OSL": "layer {} for the next key only",
-                "TT": "layer {} while held, toggles on tap-tap",
-                "PDF": "make layer {} the default, saved across replugs"}[m[1]]
+        what = {
+            "TO": "switch to layer {} (until another TO or a replug)",
+            "MO": "layer {} while held",
+            "DF": "make layer {} the default (until replug)",
+            "TG": "toggle layer {} on/off",
+            "OSL": "layer {} for the next key only",
+            "TT": "layer {} while held, toggles on tap-tap",
+            "PDF": "make layer {} the default, saved across replugs",
+        }[m[1]]
         return what.format(m[2])
     if code == 0x00:
         return "does nothing"
