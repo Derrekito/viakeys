@@ -1,5 +1,7 @@
 # viakeys
 
+[![CI](https://github.com/Derrekito/viakeys/actions/workflows/ci.yml/badge.svg)](https://github.com/Derrekito/viakeys/actions/workflows/ci.yml)
+
 Edit the keymap of any VIA keyboard from the terminal. It sends the same raw-HID
 commands as usevia.app, so it works on stock VIA firmware: no flashing.
 
@@ -65,6 +67,15 @@ No profile yet? `viakeys --matrix 5x15` opens the keyboard as a plain grid.
 
 Names follow QMK 0.19+ (VIA protocol 12). On older firmware the basic keys and
 modifier combos are right; layer/lighting codes show as hex.
+
+## Development
+
+    uv sync                    # venv with ruff, ty, shellcheck, pytest (versions from uv.lock)
+    uv tool install prek && prek install    # git hooks
+    prek run --all-files                    # commit checks: ruff, shellcheck, file hygiene
+    prek run --hook-stage pre-push --all-files   # push checks: ty, pytest
+
+CI runs the same `.pre-commit-config.yaml` on Python 3.11 and 3.14, plus gitleaks.
 
 ## License
 
