@@ -22,7 +22,7 @@ jobs:
         python: ["3.11", "3.14"]   # oldest supported, newest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python }}
           enable-cache: true
