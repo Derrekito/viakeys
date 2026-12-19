@@ -1,0 +1,27 @@
+# viakeys: edit the keymap of a VIA keyboard from the terminal
+
+## In the keymap editor @keyboard
+arrows / h j k l  → Move between keys
+[ / ]             → Previous / next layer (also Shift-Tab / Tab)
+Enter             → Choose a keycode: a, esc, MO(1), LCTL(KC_C), 0x7E58 ...
+t                 → Make the key transparent
+x                 → Make the key do nothing
+u                 → Drop the unwritten change on this key
+w                 → Write to the keyboard, after a backup
+r                 → Reload from the keyboard, dropping unwritten changes
+R                 → Restore a backup
+s                 → Switch to another keyboard
+?                 → Help
+q                 → Quit
+Your changes reach the keyboard only when you press w
+
+## On the command line @keyboard
+viakeys           → Open the editor
+viakeys list      → Connected keyboards, and the profile each uses
+viakeys dump      → Print the keymap
+viakeys backup    → Save the keymap to a file
+viakeys restore [file] → Put a backup back, by default the newest
+viakeys set 1 4 0 KC_NO → Set one key: layer row column keycode
+viakeys import board.json → Add a keyboard from its VIA definition
+viakeys udev      → Print the udev rule that makes sudo unnecessary
+./install.sh      → Install, or rerun after importing a keyboard
